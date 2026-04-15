@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberGuru AI — Zero to Hero</title>
+<link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #020b14;
+    --surface: #041624;
+    --panel: #061e2e;
+    --border: #0a4060;
+    --accent: #00f5ff;
+    --accent2: #00ff88;
+    --accent3: #ff6b35;
+    --text: #c8e6f5;
+    --muted: #4a7a9b;
+    --glow: 0 0 20px rgba(0,245,255,0.3);
+    --glow2: 0 0 20px rgba(0,255,136,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: 
+      linear-gradient(rgba(0,245,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,245,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    animation: gridMove 20s linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  @keyframes gridMove {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(40px); }
+  }
+
+  /* Scanline effect */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,0,0,0.15) 2px,
+      rgba(0,0,0,0.15) 4px
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    padding: 20px 0 16px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .logo-icon {
+    width: 52px;
+    height: 52px;
+    border: 2px solid var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    box-shadow: var(--glow), inset 0 0 20px rgba(0,245,255,0.1);
+    animation: pulse 3s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: var(--glow), inset 0 0 20px rgba(0,245,255,0.1); }
+    50% { box-shadow: 0 0 40px rgba(0,245,255,0.5), inset 0 0 30px rgba(0,245,255,0.2); }
+  }
+
+  .header-text h1 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(18px, 4vw, 26px);
+    font-weight: 900;
+    color: var(--accent);
+    text-shadow: 0 0 20px rgba(0,245,255,0.5);
+    letter-spacing: 2px;
+  }
+
+  .header-text p {
+    font-size: 13px;
+    color: var(--muted);
+    font-family: 'Share Tech Mono', monospace;
+    margin-top: 2px;
+  }
+
+  .status-badge {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,255,136,0.1);
+    border: 1px solid rgba(0,255,136,0.3);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--accent2);
+    flex-shrink: 0;
+  }
+
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--accent2);
+    border-radius: 50%;
+    animation: blink 1.5s ease-in-out infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  /* Level selector */
+  .level-bar {
+    display: flex;
+    gap: 8px;
+    padding: 14px 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .level-bar::-webkit-scrollbar { display: none; }
+
+  .level-btn {
+    flex-shrink: 0;
+    padding: 6px 14px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 4px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 1px;
+  }
+
+  .level-btn:hover, .level-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(0,245,255,0.08);
+    box-shadow: var(--glow);
+  }
+
+  /* Quick topics */
+  .quick-topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 0 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topic-chip {
+    padding: 5px 12px;
+    background: rgba(255,107,53,0.08);
+    border: 1px solid rgba(255,107,53,0.25);
+    border-radius: 20px;
+    font-size: 12px;
+    color: var(--accent3);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .topic-chip:hover {
+    background: rgba(255,107,53,0.2);
+    border-color: var(--accent3);
+    box-shadow: 0 0 12px rgba(255,107,53,0.3);
+  }
+
+  /* Chat area */
+  .chat-wrapper {
+    height: calc(100vh - 310px);
+    min-height: 300px;
+    overflow-y: auto;
+    padding: 16px 0;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .chat-wrapper::-webkit-scrollbar { width: 4px; }
+  .chat-wrapper::-webkit-scrollbar-track { background: transparent; }
+  .chat-wrapper::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* Messages */
+  .message {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    animation: slideIn 0.3s ease-out;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .message.user {
+    flex-direction: row-reverse;
+  }
+
+  .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .avatar.ai {
+    background: rgba(0,245,255,0.1);
+    border: 1px solid rgba(0,245,255,0.3);
+  }
+
+  .avatar.user-av {
+    background: rgba(255,107,53,0.1);
+    border: 1px solid rgba(255,107,53,0.3);
+  }
+
+  .bubble {
+    max-width: 78%;
+    padding: 12px 16px;
+    border-radius: 8px;
+    line-height: 1.6;
+    font-size: 15px;
+  }
+
+  .bubble.ai {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    color: var(--text);
+  }
+
+  .bubble.user {
+    background: rgba(255,107,53,0.12);
+    border: 1px solid rgba(255,107,53,0.25);
+    border-right: 3px solid var(--accent3);
+    color: var(--text);
+  }
+
+  .bubble strong { color: var(--accent); }
+  .bubble code {
+    font-family: 'Share Tech Mono', monospace;
+    background: rgba(0,245,255,0.08);
+    border: 1px solid rgba(0,245,255,0.2);
+    padding: 1px 6px;
+    border-radius: 3px;
+    font-size: 13px;
+    color: var(--accent2);
+  }
+
+  .bubble pre {
+    background: rgba(0,0,0,0.4);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    overflow-x: auto;
+    margin: 10px 0;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--accent2);
+  }
+
+  /* Typing indicator */
+  .typing {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+    align-items: center;
+  }
+
+  .typing-dots {
+    display: flex;
+    gap: 5px;
+    padding: 12px 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+  }
+
+  .typing-dots span {
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: dotBounce 1.2s ease-in-out infinite;
+  }
+
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes dotBounce {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Input area */
+  .input-area {
+    border-top: 1px solid var(--border);
+    padding: 14px 0 16px;
+    position: sticky;
+    bottom: 0;
+    background: var(--bg);
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+  }
+
+  .input-box {
+    flex: 1;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    resize: none;
+    min-height: 48px;
+    max-height: 120px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    line-height: 1.5;
+  }
+
+  .input-box:focus {
+    border-color: var(--accent);
+    box-shadow: var(--glow);
+  }
+
+  .input-box::placeholder { color: var(--muted); }
+
+  .send-btn {
+    width: 48px;
+    height: 48px;
+    background: var(--accent);
+    border: none;
+    border-radius: 8px;
+    color: var(--bg);
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .send-btn:hover {
+    background: #00d4e0;
+    box-shadow: var(--glow);
+    transform: scale(1.05);
+  }
+
+  .send-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  /* Intro card */
+  .intro-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .intro-card h2 {
+    font-family: 'Orbitron', monospace;
+    color: var(--accent);
+    font-size: 14px;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+
+  .intro-card p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .roadmap {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .roadmap-item {
+    background: rgba(0,245,255,0.05);
+    border: 1px solid rgba(0,245,255,0.15);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    text-align: center;
+  }
+
+  .roadmap-item span {
+    display: block;
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+
+  /* Scrollbar */
+  * { scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <div class="logo-icon">🛡️</div>
+      <div class="header-text">
+        <h1>CYBER GURU AI</h1>
+        <p>// zero_to_hero cybersecurity_trainer v2.0</p>
+      </div>
+      <div class="status-badge">
+        <div class="status-dot"></div>
+        ONLINE
+      </div>
+    </div>
+  </header>
+
+  <!-- Level selector -->
+  <div class="level-bar">
+    <button class="level-btn active" onclick="setLevel(this, 'Beginner')">🟢 BEGINNER</button>
+    <button class="level-btn" onclick="setLevel(this, 'Intermediate')">🟡 INTERMEDIATE</button>
+    <button class="level-btn" onclick="setLevel(this, 'Advanced')">🔴 ADVANCED</button>
+    <button class="level-btn" onclick="setLevel(this, 'Expert')">⚫ EXPERT</button>
+  </div>
+
+  <!-- Quick topics -->
+  <div class="quick-topics">
+    <button class="topic-chip" onclick="askTopic('Networking basics kya hoti hai?')">📡 Networking</button>
+    <button class="topic-chip" onclick="askTopic('Linux commands cybersecurity ke liye sikhao')">🐧 Linux</button>
+    <button class="topic-chip" onclick="askTopic('Ethical hacking kya hai aur kaise start karein?')">🎯 Ethical Hacking</button>
+    <button class="topic-chip" onclick="askTopic('SQL Injection attack kya hoti hai explain karo')">💉 SQL Injection</button>
+    <button class="topic-chip" onclick="askTopic('CTF challenges kaise solve karein?')">🏁 CTF</button>
+    <button class="topic-chip" onclick="askTopic('Nmap kya hai aur kaise use karein?')">🔍 Nmap</button>
+    <button class="topic-chip" onclick="askTopic('Phishing attack kya hoti hai?')">🎣 Phishing</button>
+    <button class="topic-chip" onclick="askTopic('Cybersecurity roadmap zero to hero batao')">🗺️ Roadmap</button>
+  </div>
+
+  <!-- Chat area -->
+  <div class="chat-wrapper" id="chatWrapper">
+    <!-- Intro card -->
+    <div class="intro-card" id="introCard">
+      <h2>// WELCOME TO CYBER GURU AI</h2>
+      <p>Main tumhara personal cybersecurity trainer hoon. Chahe tum bilkul beginner ho ya advanced level seekhna chahte ho — main step by step, Hindi + English mein samjhaunga! 🚀</p>
+      <div class="roadmap">
+        <div class="roadmap-item"><span>🌐</span>Networking</div>
+        <div class="roadmap-item"><span>🐧</span>Linux OS</div>
+        <div class="roadmap-item"><span>🎯</span>Ethical Hacking</div>
+        <div class="roadmap-item"><span>🔐</span>Cryptography</div>
+        <div class="roadmap-item"><span>🕵️</span>Pen Testing</div>
+        <div class="roadmap-item"><span>🏁</span>CTF / Labs</div>
+      </div>
+    </div>
+
+    <div id="messages"></div>
+  </div>
+
+  <!-- Input -->
+  <div class="input-area">
+    <div class="input-row">
+      <textarea 
+        id="userInput" 
+        class="input-box" 
+        placeholder="Kuch bhi poochho cybersecurity ke baare mein... (Hindi ya English)"
+        rows="1"
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"
+      ></textarea>
+      <button class="send-btn" id="sendBtn" onclick="sendMessage()">➤</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let currentLevel = 'Beginner';
+  let conversationHistory = [];
+  let isLoading = false;
+
+  function setLevel(btn, level) {
+    document.querySelectorAll('.level-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentLevel = level;
+  }
+
+  function askTopic(text) {
+    document.getElementById('userInput').value = text;
+    sendMessage();
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+  }
+
+  function addMessage(text, role) {
+    const intro = document.getElementById('introCard');
+    if (intro) intro.style.display = 'none';
+
+    const container = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = `message ${role === 'user' ? 'user' : 'ai'}`;
+
+    const avatar = document.createElement('div');
+    avatar.className = `avatar ${role === 'user' ? 'user-av' : 'ai'}`;
+    avatar.textContent = role === 'user' ? '👤' : '🛡️';
+
+    const bubble = document.createElement('div');
+    bubble.className = `bubble ${role === 'user' ? 'user' : 'ai'}`;
+    bubble.innerHTML = formatText(text);
+
+    div.appendChild(avatar);
+    div.appendChild(bubble);
+    container.appendChild(div);
+
+    scrollToBottom();
+    return bubble;
+  }
+
+  function formatText(text) {
+    return text
+      .replace(/```(\w*)\n?([\s\S]*?)```/g, '<pre>$2</pre>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/\n/g, '<br>');
+  }
+
+  function showTyping() {
+    const container = document.getElementById('messages');
+    const div = document.createElement('div');
+    div.className = 'typing';
+    div.id = 'typingIndicator';
+    div.innerHTML = `
+      <div class="avatar ai">🛡️</div>
+      <div class="typing-dots">
+        <span></span><span></span><span></span>
+      </div>
+    `;
+    container.appendChild(div);
+    scrollToBottom();
+  }
+
+  function hideTyping() {
+    const t = document.getElementById('typingIndicator');
+    if (t) t.remove();
+  }
+
+  function scrollToBottom() {
+    const wrapper = document.getElementById('chatWrapper');
+    wrapper.scrollTop = wrapper.scrollHeight;
+  }
+
+  async function sendMessage() {
+    if (isLoading) return;
+    
+    const input = document.getElementById('userInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    input.value = '';
+    input.style.height = 'auto';
+    isLoading = true;
+    document.getElementById('sendBtn').disabled = true;
+
+    addMessage(text, 'user');
+    conversationHistory.push({ role: 'user', content: text });
+
+    showTyping();
+
+    const systemPrompt = `Tu ek expert cybersecurity trainer hai jiska naam "Cyber Guru AI" hai. Tera kaam hai log ko cybersecurity mein zero se hero banana.
+
+Current student level: ${currentLevel}
+
+Tere rules:
+1. HAMESHA Hindi + English mix (Hinglish) mein jawab de — jaise ek dost baat karta hai
+2. Concepts ko simple examples se samjha — jaise koi teacher bacche ko samjhata hai
+3. Level ke hisaab se jawab de: Beginner = bilkul basic, Expert = deep technical
+4. Practical examples, commands, aur code zaroor de jab relevant ho
+5. Agar koi topic seekh raha hai to step-by-step guide de
+6. CTF challenges, labs, tools (Nmap, Burp Suite, Metasploit, Wireshark etc.) properly explain karo
+7. Ethical hacking ke principles follow karo — sirf legal/ethical use ke liye sikhao
+8. Har jawab ke end mein ek "Next Step" ya "Practice Task" suggest karo
+9. Emojis use karo responses ko engaging banana ke liye
+10. Agar koi cheez dangerous ya illegal hai to clearly warn karo
+
+Topics jisme tu expert hai: Networking, Linux, Web Security, OWASP Top 10, Penetration Testing, Cryptography, Malware Analysis, CTF, Bug Bounty, Social Engineering, OSINT, Forensics, Cloud Security.`;
+
+    try {
+      const response = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          system: systemPrompt,
+          messages: conversationHistory
+        })
+      });
+
+      const data = await response.json();
+      hideTyping();
+
+      const reply = data.content?.[0]?.text || 'Kuch error aa gayi, dobara try karo!';
+      conversationHistory.push({ role: 'assistant', content: reply });
+      addMessage(reply, 'ai');
+
+    } catch (err) {
+      hideTyping();
+      addMessage('⚠️ Network error! Internet connection check karo aur dobara try karo.', 'ai');
+    }
+
+    isLoading = false;
+    document.getElementById('sendBtn').disabled = false;
+    input.focus();
+  }
+</script>
+</body>
+</html>
